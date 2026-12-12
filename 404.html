@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Saqta</title>
+  <!-- GitHub Pages SPA fallback: the app uses path URLs (usePathUrlStrategy),
+       so a reload on a deep path like /saqta-web/home would otherwise 404.
+       Send it back to the app root; the router lands on Home from there.
+       Lives in web/ (not just the deploy repo) so orphan-push redeploys can
+       never drop it again. -->
+  <script>location.replace('/saqta-web/');</script>
+</head>
+<body></body>
+</html>

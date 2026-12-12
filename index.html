@@ -1,0 +1,173 @@
+<!DOCTYPE html><html><head>
+  <base href="/saqta-web/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Saqta — personal finance for Kazakhstan">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Saqta">
+  <title>Saqta</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Render density. Flutter's web canvas is drawn at the screen's full pixel
+       density (3x on most iPhones: 1170x2532 pixels), and on a phone GPU the cost
+       of a frame follows the pixel count, so scrolling dropped to ~10-15 fps.
+       Cap it at 2x: ~2.2x fewer pixels, text only slightly softer. Must run before
+       the engine boots, and only changes what the engine reads from
+       window.devicePixelRatio; layout and touch coordinates stay consistent.
+       Overrides, for comparing on a real device:
+         ?dpr=3     (or any number) use that density instead of the cap
+         ?fps=1     show a small live frame-rate / density readout -->
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var native = window.devicePixelRatio || 1;
+      var asked = parseFloat(params.get('dpr'));
+      var cap = asked > 0 ? asked : 2;
+      if (native > cap) {
+        try {
+          Object.defineProperty(window, 'devicePixelRatio', {
+            get: function () { return cap; },
+            configurable: true
+          });
+        } catch (e) {}
+      }
+      if (params.has('fps')) {
+        window.addEventListener('DOMContentLoaded', function () {
+          var box = document.createElement('div');
+          box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:2147483647;' +
+            'pointer-events:none;font:11px/1.35 monospace;color:#2ee6a6;' +
+            'background:rgba(0,0,0,.7);padding:3px 6px;border-radius:6px;white-space:pre';
+          document.body.appendChild(box);
+          var frames = 0, worst = 0, windowStart = performance.now(), prev = windowStart;
+          var tick = function (now) {
+            frames++;
+            worst = Math.max(worst, now - prev);
+            prev = now;
+            if (now - windowStart >= 1000) {
+              box.textContent = Math.round(frames * 1000 / (now - windowStart)) +
+                ' fps   worst ' + Math.round(worst) + ' ms\n' +
+                'density ' + window.devicePixelRatio + ' (screen ' + native + ')';
+              frames = 0; worst = 0; windowStart = now;
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }
+    })();
+  </script>
+
+  <!-- Telegram Mini App: load the WebApp SDK so Saqta can read Telegram's theme
+       and behave like a Mini App (expand to the full WebView height). Harmless
+       outside Telegram — window.Telegram is simply absent there. -->
+  <!-- `async` + onload: a plain blocking script here held up the parser, and with
+       it the start of the Flutter bootstrap, until telegram.org answered (~0.5 s
+       measured on a throttled phone, unbounded if that host is slow). -->
+  <script async src="https://telegram.org/js/telegram-web-app.js" onload="saqtaTelegramInit()"></script>
+  <!-- Start the Home hero fetch at t=0, in parallel with the engine download.
+       main.dart waits for it before the first frame, and it is otherwise only
+       requested after the engine boots, which put it at the end of the chain. -->
+  <link rel="preload" href="assets/assets/bg/pet_room.png" as="fetch" crossorigin="anonymous">
+  <script id="telegram-init">
+    function saqtaTelegramInit() {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return;
+      // Signal load complete + use the full height; match the pure-black canvas.
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      // Stop Telegram from treating in-app vertical scrolls as "drag to close"
+      // (Bot API 7.7+), so lists scroll instead of dragging the whole window.
+      try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+      try { tg.setHeaderColor && tg.setHeaderColor('#000000'); } catch (e) {}
+      try { tg.setBackgroundColor && tg.setBackgroundColor('#000000'); } catch (e) {}
+    }
+    // Ask for durable storage so the local-first Hive cache (IndexedDB in the
+    // WebView) resists eviction — the exact failure that lost data in the old
+    // client-storage Mini App.
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(function () {});
+    }
+  </script>
+  
+  
+  
+  
+  <style id="splash-screen-style">
+    html {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      background-color: #1E0B00;
+          background-size: 100% 100%;
+    }
+
+    .center {
+      margin: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -ms-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+    }
+
+    .contain {
+      display:block;
+      width:100%; height:100%;
+      object-fit: contain;
+    }
+
+    .stretch {
+      display:block;
+      width:100%; height:100%;
+    }
+
+    .cover {
+      display:block;
+      width:100%; height:100%;
+      object-fit: cover;
+    }
+
+    .bottom {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      -ms-transform: translate(-50%, 0);
+      transform: translate(-50%, 0);
+    }
+
+    .bottomLeft {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+
+    .bottomRight {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
+  </style>
+  <script id="splash-screen-script">
+    function removeSplashFromWeb() {
+      document.getElementById("splash")?.remove();
+      document.getElementById("splash-branding")?.remove();
+      document.body.style.background = "transparent";
+    }
+  </script>
+</head>
+<body>
+  <picture id="splash">
+      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
+      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
+      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
+  </picture>
+  
+  
+  <script src="flutter_bootstrap.js" async=""></script>
+
+
+</body></html>
