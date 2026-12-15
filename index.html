@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Saqta">
   <title>Saqta</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Render density. Flutter's web canvas is drawn at the screen's full pixel
        density (3x on most iPhones: 1170x2532 pixels), and on a phone GPU the cost
@@ -106,77 +108,52 @@
   
   
   <style id="splash-screen-style">
-    html {
-      height: 100%
-    }
+    html { height: 100% }
+    body { margin: 0; min-height: 100%; background-color: #0E0E0E; }
 
-    body {
-      margin: 0;
-      min-height: 100%;
-      background-color: #0E0E0E;
-          background-size: 100% 100%;
-    }
-
-    .center {
-      margin: 0;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
+    /* Loading screen: wordmark and domain in the middle, three gold dots near
+       the bottom, like the native launch screen. Removed on Flutter's first frame. */
+    #splash { position: fixed; inset: 0; background: #0E0E0E; }
+    #splash .wordmark {
+      position: absolute; left: 50%; top: 50%;
+      width: 260px; height: auto;
       transform: translate(-50%, -50%);
     }
-
-    .contain {
-      display:block;
-      width:100%; height:100%;
-      object-fit: contain;
+    #splash .dots {
+      position: absolute; left: 0; right: 0;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      display: flex; justify-content: center; gap: 14px;
     }
-
-    .stretch {
-      display:block;
-      width:100%; height:100%;
+    #splash .dots i {
+      width: 13px; height: 13px; border-radius: 50%;
+      background: #E2BE80; opacity: .3;
+      animation: saqta-dot 1.2s ease-in-out infinite;
     }
-
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
+    #splash .dots i:nth-child(2) { animation-delay: .2s; }
+    #splash .dots i:nth-child(3) { animation-delay: .4s; }
+    @keyframes saqta-dot {
+      0%, 100% { opacity: .3; }
+      35% { opacity: 1; }
     }
-
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
-    }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-    }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
+    @media (prefers-reduced-motion: reduce) {
+      #splash .dots i { animation: none; opacity: .7; }
     }
   </style>
   <script id="splash-screen-script">
+    // Only the loading screen goes: the body color is managed by saqtaPaintChrome.
     function removeSplashFromWeb() {
-      document.getElementById("splash")?.remove();
-      document.getElementById("splash-branding")?.remove();
-      document.body.style.background = "transparent";
+      var splash = document.getElementById("splash");
+      if (splash) splash.remove();
     }
+    window.addEventListener("flutter-first-frame", removeSplashFromWeb);
+    document.addEventListener("flutter-first-frame", removeSplashFromWeb);
   </script>
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  <div id="splash" aria-hidden="true">
+    <img class="wordmark" src="splash/wordmark.png" alt="" width="260" height="139">
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>
   
   
   
